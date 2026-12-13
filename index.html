@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nost Furmula — Agente IA Proactivo</title>
+  <style>
+    /* =====================================================================
+       VARIABLES CSS Y RESETEO SEGURO PARA MÓVIL / WEBVIEW (content://)
+       ===================================================================== */
+    :root {
+      --bg-base: #070913;
+      --bg-surface: #0e1424;
+      --bg-card: #141c32;
+      --bg-card-elevated: #19233f;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.35);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #22d3ee;
+      --accent-blue: #3b82f6;
+      --accent-violet: #8b5cf6;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 10% 5%, rgba(139, 92, 246, 0.16), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(34, 211, 238, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(59, 130, 246, 0.11), transparent 45%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       ICONOS SVG INLINE DE TAMAÑO ESTRICTAMENTE CONTROLADO
+       ===================================================================== */
+    .icon-svg {
+      display: inline-block;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .icon-xs { width: 14px; height: 14px; }
+    .icon-sm { width: 16px; height: 16px; }
+    .icon-md { width: 20px; height: 20px; }
+    .icon-lg { width: 24px; height: 24px; }
+
+    .icon-box {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.75);
+      flex-shrink: 0;
+    }
+
+    .icon-box-amber {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: var(--accent-amber);
+    }
+    .icon-box-emerald {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--accent-emerald);
+    }
+    .icon-box-cyan {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.35);
+      color: var(--accent-cyan);
+    }
+    .icon-box-violet {
+      background: rgba(139, 92, 246, 0.16);
+      border-color: rgba(139, 92, 246, 0.35);
+      color: #c4b5fd;
+    }
+
+    /* =====================================================================
+       ENCABEZADO SUPERIOR
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(14, 20, 36, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-btn:hover {
+      border-color: var(--border-accent);
+      color: var(--accent-cyan);
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 14px;
+      padding: 2px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-violet));
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.35);
+    }
+
+    .avatar-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background: var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+    }
+
+    .status-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      border: 2px solid var(--bg-base);
+    }
+
+    .brand-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .api-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+
+    .api-pill-warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+    }
+
+    .api-pill-ok {
+      background: rgba(52, 211, 153, 0.16);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.38);
+    }
+
+    .status-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-gradient {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #06b6d4, #2563eb 55%, #7c3aed);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-accent);
+      color: var(--accent-cyan);
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: rgba(7, 9, 19, 0.7);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .desktop-nav button {
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .desktop-nav button.active {
+      background: rgba(34, 211, 238, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    /* =====================================================================
+       CONTENEDOR PRINCIPAL Y TARJETAS
+       ===================================================================== */
+    .main-wrap {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 14px 86px 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card {
+      background: rgba(20, 28, 50, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      min-width: 0;
+    }
+
+    .card-accent {
+      background: linear-gradient(160deg, rgba(25, 35, 63, 0.95), rgba(14, 20, 36, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    /* Banner superior de API Key cuando falta */
+    .api-alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(139, 92, 246, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .api-alert-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .api-alert-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fef08a;
+    }
+
+    .api-alert-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Cuadrícula de estadísticas 2x2 en móvil, 4 columnas en escritorio */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: rgba(20, 28, 50, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.25;
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+
+    /* Layout Dashboard */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .control-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .count-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(7, 9, 19, 0.75);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      margin-bottom: 10px;
+    }
+
+    /* Tarjetas de aprobación */
+    .approval-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .approval-item {
+      background: rgba(11, 16, 30, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .approval-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag-amber { background: rgba(251, 191, 36, 0.15); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .tag-emerald { background: rgba(52, 211, 153, 0.15); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .tag-violet { background: rgba(139, 92, 246, 0.16); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.35); }
+    .tag-cyan { background: rgba(34, 211, 238, 0.15); color: #a5f3fc; border: 1px solid rgba(34, 211, 238, 0.35); }
+
+    .approval-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .approval-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+      margin-bottom: 10px;
+    }
+
+    .draft-box {
+      background: rgba(20, 28, 50, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-style: italic;
+      color: #cbd5e1;
+      margin-bottom: 11px;
+    }
+
+    .approval-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-approve {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      white-space: nowrap;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    /* Sub-secciones Radar y Agenda */
+    .sub-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .link-action {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .deal-row {
+      background: rgba(11, 16, 30, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .deal-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(51, 65, 85, 0.65);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+    }
+
+    .agenda-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(11, 16, 30, 0.8);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .agenda-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-box.checked {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      color: #06281e;
+    }
+
+    /* =====================================================================
+       CHAT CON NOST FURMULA
+       ===================================================================== */
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+      height: 540px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-row-user {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .msg-bubble-user {
+      max-width: 85%;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #ffffff;
+      padding: 10px 13px;
+      border-radius: 15px 15px 4px 15px;
+      font-size: 13px;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+
+    .msg-row-agent {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .msg-bubble-agent {
+      max-width: 88%;
+      background: rgba(11, 16, 30, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 10px 13px;
+      border-radius: 15px 15px 15px 4px;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .msg-time {
+      display: block;
+      font-size: 10px;
+      opacity: 0.68;
+      margin-top: 4px;
+    }
+
+    .quick-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.09);
+      background: rgba(7, 9, 19, 0.55);
+      scrollbar-width: none;
+    }
+
+    .quick-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-accent);
+      color: var(--accent-cyan);
+    }
+
+    .chat-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(14, 20, 36, 0.95);
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(7, 9, 19, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #06b6d4, #7c3aed);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =====================================================================
+       FORMULARIOS Y INTERRUPTORES (PERMISOS / AUDITORÍA)
+       ===================================================================== */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+    }
+
+    .two-col-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .perm-card {
+      background: rgba(11, 16, 30, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .perm-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      min-width: 44px;
+      border-radius: var(--radius-pill);
+      background: #334155;
+      transition: background 0.2s ease;
+      padding: 2px;
+    }
+
+    .toggle-switch.on {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+    }
+
+    .toggle-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+      display: block;
+    }
+
+    .toggle-switch.on .toggle-knob {
+      transform: translateX(20px);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .filter-btn {
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(11, 16, 30, 0.85);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .filter-btn.active {
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--accent-cyan);
+      border-color: rgba(34, 211, 238, 0.4);
+    }
+
+    /* =====================================================================
+       BARRA INFERIOR MÓVIL
+       ===================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(14, 20, 36, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 6px 4px env(safe-area-inset-bottom, 6px) 4px;
+    }
+
+    .bottom-nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .bottom-nav button span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bottom-nav button.active {
+      color: var(--accent-cyan);
+    }
+
+    /* =====================================================================
+       MODAL INICIAL DE API KEY Y DRAWER LATERAL DE AJUSTES (☰)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 6, 14, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .info-box {
+      background: rgba(7, 9, 19, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(0, 0, 0, 0.68);
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 390px;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+
+    .drawer-panel.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tone-option {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(7, 9, 19, 0.8);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      display: block;
+    }
+
+    .tone-option.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.14);
+    }
+
+    /* Toast de notificación */
+    .toast-host {
+      position: fixed;
+      bottom: 72px;
+      left: 14px;
+      right: 14px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 14px;
+      padding: 11px 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       MEDIA QUERIES PARA TABLET Y ESCRITORIO
+       ===================================================================== */
+    @media (min-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .sub-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .toast-host {
+        left: auto;
+        right: 20px;
+        bottom: 24px;
+        width: 360px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .desktop-nav {
+        display: inline-flex;
+      }
+      .bottom-nav {
+        display: none;
+      }
+      .main-wrap {
+        padding: 20px 24px 36px 24px;
+      }
+      .dashboard-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        align-items: start;
+      }
+      .chat-card {
+        height: 640px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Contenedor de notificaciones flotantes -->
+  <div id="toast-host" class="toast-host"></div>
+
+  <!-- ===================================================================
+       ENCABEZADO SUPERIOR CON MENÚ DE TRES RAYITAS (☰) Y ESTADO API
+       =================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <button type="button" class="menu-btn" onclick="openSettingsDrawer()" aria-label="Abrir menú de ajustes" title="Ajustes y API Key">
+          <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="avatar-wrap">
+          <div class="avatar-core">
+            <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"></path>
+              <path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z"></path>
+            </svg>
+          </div>
+          <span id="status-dot" class="status-dot"></span>
+        </div>
+
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <span id="header-agent-name" class="brand-name">Nost Furmula</span>
+            <span id="api-status-badge" class="api-pill api-pill-warn">● Sin API Key</span>
+          </div>
+          <p id="header-status-text" class="status-sub">Monitoreando en segundo plano • Todo bajo control</p>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <button type="button" data-nav="dashboard" class="active" onclick="switchTab('dashboard')">Centro</button>
+        <button type="button" data-nav="compras" onclick="switchTab('compras')">Compras</button>
+        <button type="button" data-nav="agenda" onclick="switchTab('agenda')">Agenda</button>
+        <button type="button" data-nav="conexiones" onclick="switchTab('conexiones')">Permisos</button>
+        <button type="button" data-nav="auditoria" onclick="switchTab('auditoria')">Actividad</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" onclick="triggerProactiveScan()" title="Explorar ahora">
+          <svg class="icon-svg icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="3" x2="12" y2="5"></line>
+          </svg>
+          <span>Explorar</span>
+        </button>
+        <button type="button" class="btn-gradient" onclick="openSettingsDrawer()">
+          <svg class="icon-svg icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+          </svg>
+          <span>API Key</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       CONTENIDO PRINCIPAL
+       =================================================================== -->
+  <main class="main-wrap">
+
+    <!-- Banner recordatorio si aún no se configuró API Key -->
+    <div id="api-reminder-banner" class="api-alert-banner">
+      <div class="api-alert-text">
+        <div class="icon-box icon-box-amber">
+          <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="api-alert-title">Conecta tu API Key de Gemini (gemini-3.5-flash-lite)</p>
+          <p class="api-alert-desc">Créala gratis en Google AI Studio y pégala en el menú ☰ o en el botón API Key.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn-ghost">Crear API Key</a>
+        <button type="button" class="btn-gradient" onclick="openOnboardingModal()">Configurar ahora</button>
+      </div>
+    </div>
+
+    <!-- Cuadrícula de 4 tarjetas de resumen -->
+    <section class="stats-grid" aria-label="Resumen rápido">
+      <div class="stat-card">
+        <div>
+          <p class="stat-label">Pendientes de tu OK</p>
+          <p id="stat-pending" class="stat-value" style="color:#ffffff;">3</p>
+        </div>
+        <div class="icon-box icon-box-amber">
+          <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <p class="stat-label">Ahorro detectado</p>
+          <p id="stat-savings" class="stat-value" style="color:var(--accent-emerald);">$96</p>
+        </div>
+        <div class="icon-box icon-box-emerald">
+          <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>
+            <polyline points="16 17 22 17 22 11"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <p class="stat-label">Apps supervisadas</p>
+          <p id="stat-apps" class="stat-value" style="color:var(--accent-cyan);">5 / 5</p>
+        </div>
+        <div class="icon-box icon-box-cyan">
+          <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <p class="stat-label">Acciones auditadas</p>
+          <p id="stat-audit" class="stat-value" style="color:#c4b5fd;">4</p>
+        </div>
+        <div class="icon-box icon-box-violet">
+          <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         VISTA 1: CENTRO DE CONTROL (DASHBOARD)
+         ================================================================= -->
+    <div id="view-dashboard" class="tab-view dashboard-grid">
+      <div class="stack-col">
+        <!-- Cola de aprobación -->
+        <section class="card card-accent">
+          <div class="section-head">
+            <div class="section-title-group">
+              <div class="icon-box icon-box-cyan">
+                <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <polyline points="16 11 18 13 22 9"></polyline>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">Cola de Aprobación</h2>
+                <p class="section-subtitle">Ninguna acción externa ocurre sin tu autorización</p>
+              </div>
+            </div>
+            <span class="control-badge">Tú tienes el control</span>
+          </div>
+
+          <span id="approval-count-chip" class="count-chip">3 propuestas listas</span>
+
+          <div id="approval-list" class="approval-list"></div>
+        </section>
+
+        <!-- Radar de precios y Agenda -->
+        <div class="sub-grid">
+          <section class="card">
+            <div class="section-head" style="margin-bottom:10px;">
+              <div class="section-title-group">
+                <svg class="icon-svg icon-md" style="color:var(--accent-emerald);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+                <h3 class="section-title" style="font-size:15px;">Radar de Precios</h3>
+              </div>
+              <button type="button" class="link-action" onclick="switchTab('compras')">Ver todos →</button>
+            </div>
+            <div id="dashboard-deals-preview"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-head" style="margin-bottom:10px;">
+              <div class="section-title-group">
+                <svg class="icon-svg icon-md" style="color:#c4b5fd;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <h3 class="section-title" style="font-size:15px;">Agenda &amp; Cumpleaños</h3>
+              </div>
+              <button type="button" class="link-action" style="color:#c4b5fd;" onclick="switchTab('agenda')">Gestionar →</button>
+            </div>
+            <div id="dashboard-agenda-preview"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Asistente IA en Chat -->
+      <section class="card card-accent chat-card">
+        <div class="chat-header">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <div class="icon-box icon-box-violet">
+              <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                <circle cx="12" cy="5" r="2"></circle>
+                <path d="M12 7v4"></path>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <h2 id="chat-agent-title" class="section-title" style="font-size:15px;">Chat con Nost Furmula</h2>
+              <p class="section-subtitle" style="color:var(--accent-cyan);">gemini-3.5-flash-lite • Negocio y temas generales</p>
+            </div>
+          </div>
+          <button type="button" class="btn-ghost" onclick="clearChatHistory()" title="Reiniciar chat">
+            <svg class="icon-svg icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Limpiar</span>
+          </button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <div class="quick-chips">
+          <button type="button" class="chip-btn" onclick="sendQuickPrompt('Analiza mi negocio y dame 3 estrategias prácticas para aumentar ventas')">💼 Ideas para mi negocio</button>
+          <button type="button" class="chip-btn" onclick="sendQuickPrompt('¿Qué tengo pendiente hoy en mi agenda?')">📅 Agenda de hoy</button>
+          <button type="button" class="chip-btn" onclick="sendQuickPrompt('Redacta un mensaje de seguimiento para clientes de mi negocio')">📣 Mensaje a clientes</button>
+        </div>
+
+        <form class="chat-form" onsubmit="handleChatSubmit(event)">
+          <input id="chat-input" type="text" class="input-field" autocomplete="off" placeholder="Pregunta sobre tu negocio o cualquier cosa..." />
+          <button type="submit" class="send-btn" aria-label="Enviar mensaje">
+            <svg class="icon-svg icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <!-- =================================================================
+         VISTA 2: COMPRAS Y OFERTAS
+         ================================================================= -->
+    <div id="view-compras" class="tab-view hidden dashboard-grid">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Monitor de Compras y Ofertas</h2>
+            <p class="section-subtitle">Vigilancia de precios objetivo con alerta en tu cola de aprobación</p>
+          </div>
+        </div>
+        <div id="full-deals-list"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="section-title" style="font-size:15px;margin-bottom:10px;">Vigilar nuevo producto</h3>
+        <form onsubmit="handleAddDeal(event)">
+          <div class="form-group">
+            <label class="form-label" for="deal-name">Producto</label>
+            <input id="deal-name" type="text" required class="input-field" placeholder="Ej. Monitor Ultrawide 34" />
+          </div>
+          <div class="two-col-form form-group">
+            <div>
+              <label class="form-label" for="deal-current">Precio actual ($)</label>
+              <input id="deal-current" type="number" step="0.01" required class="input-field" placeholder="450" />
+            </div>
+            <div>
+              <label class="form-label" for="deal-target">Precio objetivo ($)</label>
+              <input id="deal-target" type="number" step="0.01" required class="input-field" placeholder="380" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="deal-store">Tienda</label>
+            <select id="deal-store" class="input-field">
+              <option value="Amazon">Amazon</option>
+              <option value="Mercado Libre">Mercado Libre</option>
+              <option value="Best Buy">Best Buy</option>
+              <option value="Tienda Online">Tienda Online</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-gradient" style="width:100%;">Añadir al radar</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- =================================================================
+         VISTA 3: AGENDA Y TAREAS
+         ================================================================= -->
+    <div id="view-agenda" class="tab-view hidden dashboard-grid">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Agenda, Cumpleaños y Tareas</h2>
+            <p class="section-subtitle">Toca cualquier elemento para marcarlo como completado</p>
+          </div>
+        </div>
+        <div id="full-agenda-list"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="section-title" style="font-size:15px;margin-bottom:10px;">Nuevo evento o recordatorio</h3>
+        <form onsubmit="handleAddAgenda(event)">
+          <div class="form-group">
+            <label class="form-label" for="agenda-title">Título</label>
+            <input id="agenda-title" type="text" required class="input-field" placeholder="Ej. Reunión con proveedor" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="agenda-type">Tipo</label>
+            <select id="agenda-type" class="input-field">
+              <option value="evento">Evento</option>
+              <option value="tarea">Tarea</option>
+              <option value="cumpleanos">Cumpleaños</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="agenda-time">Fecha y hora</label>
+            <input id="agenda-time" type="text" required class="input-field" placeholder="Ej. Mañana • 3:00 PM" />
+          </div>
+          <button type="submit" class="btn-gradient" style="width:100%;">Guardar en agenda</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- =================================================================
+         VISTA 4: CONEXIONES Y PERMISOS
+         ================================================================= -->
+    <div id="view-conexiones" class="tab-view hidden">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Conexiones y Permisos</h2>
+            <p class="section-subtitle">Activa o revoca en cualquier momento qué fuentes supervisa Nost Furmula</p>
+          </div>
+          <span class="control-badge">Control granular</span>
+        </div>
+        <div id="permissions-list" class="sub-grid"></div>
+      </section>
+    </div>
+
+    <!-- =================================================================
+         VISTA 5: REGISTRO DE ACTIVIDAD (AUDITORÍA)
+         ================================================================= -->
+    <div id="view-auditoria" class="tab-view hidden">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Registro de Actividad</h2>
+            <p class="section-subtitle">Historial transparente de acciones aprobadas, bloqueadas o detectadas</p>
+          </div>
+        </div>
+        <div class="filter-row">
+          <button type="button" data-audit="todos" class="filter-btn active" onclick="setAuditFilter('todos')">Todos</button>
+          <button type="button" data-audit="compras" class="filter-btn" onclick="setAuditFilter('compras')">Compras</button>
+          <button type="button" data-audit="agenda" class="filter-btn" onclick="setAuditFilter('agenda')">Agenda</button>
+          <button type="button" data-audit="mensajeria" class="filter-btn" onclick="setAuditFilter('mensajeria')">Mensajería</button>
+          <button type="button" data-audit="sistema" class="filter-btn" onclick="setAuditFilter('sistema')">Sistema</button>
+        </div>
+        <div id="audit-list"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================
+       BARRA DE NAVEGACIÓN INFERIOR PARA MÓVIL
+       =================================================================== -->
+  <nav class="bottom-nav" aria-label="Navegación móvil">
+    <button type="button" data-mnav="dashboard" class="active" onclick="switchTab('dashboard')">
+      <svg class="icon-svg icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+      <span>Centro</span>
+    </button>
+    <button type="button" data-mnav="compras" onclick="switchTab('compras')">
+      <svg class="icon-svg icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path></svg>
+      <span>Compras</span>
+    </button>
+    <button type="button" data-mnav="agenda" onclick="switchTab('agenda')">
+      <svg class="icon-svg icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>Agenda</span>
+    </button>
+    <button type="button" data-mnav="conexiones" onclick="switchTab('conexiones')">
+      <svg class="icon-svg icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      <span>Permisos</span>
+    </button>
+    <button type="button" data-mnav="auditoria" onclick="switchTab('auditoria')">
+      <svg class="icon-svg icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
+      <span>Actividad</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================
+       MODAL DE CONFIGURACIÓN INICIAL DE GEMINI API KEY
+       =================================================================== -->
+  <div id="onboarding-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar-wrap" style="width:38px;height:38px;min-width:38px;">
+            <div class="avatar-core">
+              <svg class="icon-svg icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"></path></svg>
+            </div>
+          </div>
+          <div>
+            <span class="api-pill api-pill-ok" style="margin-bottom:3px;">gemini-3.5-flash-lite</span>
+            <h2 id="onboarding-title" class="section-title" style="font-size:18px;">Configura tu API Key de Gemini</h2>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" onclick="closeOnboardingModal()" aria-label="Cerrar modal">✕</button>
+      </div>
+
+      <p class="section-subtitle" style="line-height:1.5;">
+        Para que <strong style="color:#fff;">Nost Furmula</strong> responda preguntas sobre tu negocio, temas generales y genere acciones inteligentes, ingresa tu clave de Google Gemini.
+      </p>
+
+      <div class="info-box">
+        <div>
+          <p style="font-size:12.5px;font-weight:700;color:#fff;">1. Consigue tu API Key en Google AI Studio</p>
+          <p style="font-size:11.5px;color:var(--text-secondary);">Se abre en una pestaña nueva para crear o copiar tu clave.</p>
+        </div>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn-ghost" style="color:var(--accent-cyan);border-color:var(--border-accent);">
+          Abrir AI Studio ↗
+        </a>
+      </div>
+
+      <form onsubmit="handleOnboardingSubmit(event)">
+        <div class="form-group">
+          <label class="form-label" for="onboarding-api-input">2. Pega tu API Key de Gemini</label>
+          <input id="onboarding-api-input" type="password" required autocomplete="off" class="input-field" style="font-family:monospace;" placeholder="AIzaSy..." />
+          <p style="font-size:11px;color:var(--text-muted);margin-top:5px;">
+            Se guarda de forma segura en el almacenamiento local del dispositivo (o memoria de sesión si el entorno bloquea storage).
+          </p>
+        </div>
+
+        <button type="submit" class="btn-gradient" style="width:100%;padding:11px 14px;font-size:13.5px;">
+          Guardar y Activar Nost Furmula
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MENÚ LATERAL DE AJUSTES (DESDE LAS TRES RAYITAS ☰)
+       =================================================================== -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="closeSettingsDrawer()"></div>
+  <aside id="settings-drawer" class="drawer-panel" aria-label="Ajustes de Nost Furmula">
+    <div class="drawer-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="icon-box icon-box-cyan">
+          <svg class="icon-svg icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </div>
+        <div>
+          <h3 class="section-title" style="font-size:16px;">Ajustes</h3>
+          <p class="section-subtitle">API Key, negocio y personalidad</p>
+        </div>
+      </div>
+      <button type="button" class="btn-ghost" onclick="closeSettingsDrawer()" aria-label="Cerrar ajustes">✕</button>
+    </div>
+
+    <form class="drawer-body" onsubmit="saveSettingsDrawer(event)">
+      <div class="card" style="padding:12px;margin-bottom:14px;background:rgba(7,9,19,0.75);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <label class="form-label" for="drawer-api-input" style="margin:0;">API Key de Google Gemini</label>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;font-weight:700;color:var(--accent-cyan);">Obtener clave ↗</a>
+        </div>
+        <input id="drawer-api-input" type="password" autocomplete="off" class="input-field" style="font-family:monospace;margin-bottom:8px;" placeholder="Pega tu clave AIzaSy..." />
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span style="font-size:11px;color:var(--text-secondary);">Modelo: <strong style="color:var(--accent-cyan);">gemini-3.5-flash-lite</strong></span>
+          <button type="button" onclick="clearSavedApiKey()" style="font-size:11.5px;font-weight:600;color:var(--accent-rose);">Eliminar clave</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="drawer-business-input">Información de tu negocio</label>
+        <textarea id="drawer-business-input" rows="4" class="input-field" placeholder="Describe tu negocio, productos, servicios, horarios, precios o políticas para que la IA responda con contexto real..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="drawer-agent-name">Nombre del agente</label>
+        <input id="drawer-agent-name" type="text" required maxlength="24" class="input-field" value="Nost Furmula" />
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">Personalidad</span>
+        <div id="drawer-tone-options" class="tone-grid">
+          <label class="tone-option selected" onclick="selectToneOption(this, 'Cercano')">
+            <span style="display:block;font-size:12.5px;font-weight:700;">Cercano</span>
+            <span style="display:block;font-size:11px;color:var(--text-secondary);">Amable y empático</span>
+          </label>
+          <label class="tone-option" onclick="selectToneOption(this, 'Profesional')">
+            <span style="display:block;font-size:12.5px;font-weight:700;">Profesional</span>
+            <span style="display:block;font-size:11px;color:var(--text-secondary);">Ejecutivo y claro</span>
+          </label>
+          <label class="tone-option" onclick="selectToneOption(this, 'Directo')">
+            <span style="display:block;font-size:12.5px;font-weight:700;">Directo</span>
+            <span style="display:block;font-size:11px;color:var(--text-secondary);">Breve y al grano</span>
+          </label>
+          <label class="tone-option" onclick="selectToneOption(this, 'Humorístico')">
+            <span style="display:block;font-size:12.5px;font-weight:700;">Humorístico</span>
+            <span style="display:block;font-size:11px;color:var(--text-secondary);">Con chispa e ingenio</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:16px;">
+        <button type="button" class="btn-secondary" style="flex:1;justify-content:center;" onclick="closeSettingsDrawer()">Cancelar</button>
+        <button type="submit" class="btn-gradient" style="flex:1;">Guardar Ajustes</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- ===================================================================
+       MODAL PARA EDITAR BORRADOR ANTES DE ENVIAR
+       =================================================================== -->
+  <div id="edit-draft-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 class="section-title" style="font-size:16px;">Editar borrador</h3>
+        <button type="button" class="btn-ghost" onclick="closeDraftModal()">✕</button>
+      </div>
+      <p class="section-subtitle" style="margin-bottom:10px;">Ajusta el mensaje propuesto y apruébalo para enviarlo:</p>
+      <textarea id="draft-textarea" rows="4" class="input-field" style="margin-bottom:12px;"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn-secondary" onclick="closeDraftModal()">Cancelar</button>
+        <button type="button" class="btn-gradient" onclick="confirmDraftModal()">Aprobar y enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // ALMACENAMIENTO SEGURO (COMPATIBLE CON content://, file:// Y NAVEGADORES)
+    // =====================================================================
+    const memoryStorageFallback = {};
+
+    function safeGetStorage(key) {
+      try {
+        if (window.localStorage) {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) return val;
+        }
+      } catch (e) {
+        // En ciertos entornos content:// o WebView restringidos localStorage puede lanzar SecurityError
+      }
+      return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key) ? memoryStorageFallback[key] : '';
+    }
+
+    function safeSetStorage(key, value) {
+      memoryStorageFallback[key] = String(value);
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, String(value));
+        }
+      } catch (e) {
+        // Respaldo en memoria ya actualizado
+      }
+    }
+
+    function safeRemoveStorage(key) {
+      delete memoryStorageFallback[key];
+      try {
+        if (window.localStorage) {
+          window.localStorage.removeItem(key);
+        }
+      } catch (e) {
+        // Ignorar si está restringido
+      }
+    }
+
+    const STORAGE_KEYS = {
+      API_KEY: 'nost_furmula_gemini_api_key',
+      AGENT_NAME: 'nost_furmula_agent_name',
+      AGENT_TONE: 'nost_furmula_agent_tone',
+      BUSINESS_INFO: 'nost_furmula_business_info'
+    };
+
+    // =====================================================================
+    // ESTADO GLOBAL DE NOST FURMULA
+    // =====================================================================
+    const state = {
+      apiKey: safeGetStorage(STORAGE_KEYS.API_KEY) || '',
+      agentName: safeGetStorage(STORAGE_KEYS.AGENT_NAME) || 'Nost Furmula',
+      agentTone: safeGetStorage(STORAGE_KEYS.AGENT_TONE) || 'Cercano',
+      businessInfo: safeGetStorage(STORAGE_KEYS.BUSINESS_INFO) || '',
+      activeTab: 'dashboard',
+      auditFilter: 'todos',
+      editingApprovalId: null,
+      selectedDrawerTone: safeGetStorage(STORAGE_KEYS.AGENT_TONE) || 'Cercano',
+
+      approvals: [
+        {
+          id: 'apr-1',
+          category: 'agenda',
+          tag: 'Conflicto de horario',
+          badgeColor: 'amber',
+          title: 'Choque detectado el jueves a las 4:00 PM',
+          description: 'Tienes "Reunión de sincronización" y "Cita dental" a la misma hora. ¿Mover la cita dental al viernes a las 10:00 AM?',
+          approveLabel: 'Mover al viernes',
+          rejectLabel: 'Mantener jueves',
+          actionType: 'standard',
+          time: 'Hace 8 min'
+        },
+        {
+          id: 'apr-2',
+          category: 'compras',
+          tag: 'Oferta encontrada',
+          badgeColor: 'emerald',
+          title: 'Sony WH-1000XM5 bajó a $249 (-28%)',
+          description: 'Alcanzó tu precio objetivo ($250) en Amazon. ¿Autorizas preparar la compra con tu tarjeta terminada en •••• 4242?',
+          approveLabel: 'Aprobar compra',
+          rejectLabel: 'Ignorar oferta',
+          actionType: 'standard',
+          time: 'Hace 22 min'
+        },
+        {
+          id: 'apr-3',
+          category: 'mensajeria',
+          tag: 'Cumpleaños hoy',
+          badgeColor: 'violet',
+          title: 'Felicitar a Carlos Mendoza por su cumpleaños',
+          description: 'Preparé este mensaje según tu tono actual:',
+          draftText: '¡Feliz cumpleaños, Carlos! Que tengas un día increíble lleno de buenos momentos y proyectos.',
+          approveLabel: 'Enviar mensaje',
+          rejectLabel: 'Editar texto',
+          actionType: 'editable',
+          time: 'Hoy'
+        }
+      ],
+
+      deals: [
+        { id: 'd-1', name: 'Sony WH-1000XM5 ANC', store: 'Amazon', originalPrice: 345, currentPrice: 249, targetPrice: 250, discount: 28 },
+        { id: 'd-2', name: 'MacBook Air M3 16GB', store: 'Best Buy', originalPrice: 1299, currentPrice: 1099, targetPrice: 999, discount: 15 },
+        { id: 'd-3', name: 'Cafetera Espresso Breville', store: 'Mercado Libre', originalPrice: 699, currentPrice: 589, targetPrice: 520, discount: 16 }
+      ],
+
+      agenda: [
+        { id: 'a-1', title: 'Cumpleaños de Carlos Mendoza', type: 'cumpleanos', time: 'Hoy • Todo el día', completed: false },
+        { id: 'a-2', title: 'Reunión de sincronización de equipo', type: 'evento', time: 'Jueves • 4:00 PM', completed: false },
+        { id: 'a-3', title: 'Cita dental (Sugerida: Viernes 10:00 AM)', type: 'evento', time: 'Jueves • 4:00 PM', completed: false },
+        { id: 'a-4', title: 'Revisar resumen mensual del negocio', type: 'tarea', time: 'Hoy • 7:30 PM', completed: true }
+      ],
+
+      permissions: [
+        { id: 'p-1', name: 'Calendario', provider: 'Google & Apple Calendar', desc: 'Detecta conflictos de horarios y propone reagendamientos.', enabled: true },
+        { id: 'p-2', name: 'Correo Electrónico', provider: 'Gmail & Outlook', desc: 'Identifica facturas, confirmaciones y seguimientos.', enabled: true },
+        { id: 'p-3', name: 'Mensajería', provider: 'WhatsApp & Telegram', desc: 'Prepara respuestas rápidas y recordatorios de cumpleaños.', enabled: true },
+        { id: 'p-4', name: 'Compras y Precios', provider: 'Tiendas vigiladas', desc: 'Monitorea precios y solicita aprobación antes de comprar.', enabled: true },
+        { id: 'p-5', name: 'Tareas y Notas', provider: 'Recordatorios diarios', desc: 'Organiza pendientes y seguimiento de acciones.', enabled: true }
+      ],
+
+      auditLog: [
+        { id: 'au-1', category: 'compras', status: 'detectado', title: 'Bajada de precio en Sony WH-1000XM5 ($249)', detail: 'Enviado a Cola de Aprobación.', time: 'Hoy, 5:19 PM' },
+        { id: 'au-2', category: 'agenda', status: 'detectado', title: 'Conflicto detectado el jueves 4:00 PM', detail: 'Propuesta creada para viernes 10:00 AM.', time: 'Hoy, 5:27 PM' },
+        { id: 'au-3', category: 'mensajeria', status: 'aprobado', title: 'Confirmación enviada a Laura', detail: 'Aprobado manualmente.', time: 'Ayer, 8:15 PM' },
+        { id: 'au-4', category: 'sistema', status: 'bloqueado', title: 'Compra automática bloqueada por seguridad', detail: 'Requiere autorización explícita del usuario.', time: 'Ayer, 3:40 PM' }
+      ],
+
+      chatHistory: [
+        {
+          role: 'agent',
+          text: '¡Hola! Soy Nost Furmula con Gemini 3.5 Flash Lite. Pregúntame sobre tu negocio, estrategias, precios, horarios o cualquier tema general.',
+          time: 'Ahora'
+        }
+      ]
+    };
+
+    // =====================================================================
+    // NOTIFICACIONES TOAST Y UTILIDADES
+    // =====================================================================
+    function showToast(title, message) {
+      const host = document.getElementById('toast-host');
+      const item = document.createElement('div');
+      item.className = 'toast-item';
+      item.innerHTML = `
+        <div style="min-width:0;flex:1;">
+          <p style="font-size:12.5px;font-weight:700;color:#ffffff;">${escapeHtml(title)}</p>
+          <p style="font-size:12px;color:#cbd5e1;margin-top:2px;">${escapeHtml(message)}</p>
+        </div>
+      `;
+      host.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = '0';
+        item.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => item.remove(), 260);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str || '');
+      return div.innerHTML;
+    }
+
+    function nowLabel() {
+      const d = new Date();
+      return 'Hoy, ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addAudit(category, status, title, detail) {
+      state.auditLog.unshift({
+        id: 'au-' + Date.now(),
+        category,
+        status,
+        title,
+        detail,
+        time: nowLabel()
+      });
+      renderAudit();
+      updateStats();
+    }
+
+    // =====================================================================
+    // API KEY, MODAL INICIAL Y MENÚ DE AJUSTES (☰)
+    // =====================================================================
+    function updateApiBadge() {
+      const badge = document.getElementById('api-status-badge');
+      const banner = document.getElementById('api-reminder-banner');
+      const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
+
+      if (hasKey) {
+        badge.className = 'api-pill api-pill-ok';
+        badge.textContent = '● Gemini 3.5 Flash Lite';
+        banner.classList.add('hidden');
+      } else {
+        badge.className = 'api-pill api-pill-warn';
+        badge.textContent = '● Sin API Key';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function openOnboardingModal() {
+      document.getElementById('onboarding-api-input').value = state.apiKey || '';
+      document.getElementById('onboarding-modal').classList.remove('hidden');
+    }
+
+    function closeOnboardingModal() {
+      document.getElementById('onboarding-modal').classList.add('hidden');
+    }
+
+    function handleOnboardingSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('onboarding-api-input');
+      const key = input.value.trim();
+      if (key.length < 12) {
+        showToast('Clave incompleta', 'Ingresa una API Key válida de Google Gemini.');
+        return;
+      }
+      state.apiKey = key;
+      safeSetStorage(STORAGE_KEYS.API_KEY, key);
+      updateApiBadge();
+      closeOnboardingModal();
+      addAudit('sistema', 'aprobado', 'API Key de Gemini configurada', 'Listo con gemini-3.5-flash-lite.');
+      showToast('¡Listo!', 'Nost Furmula está conectado a Gemini 3.5 Flash Lite.');
+    }
+
+    function openSettingsDrawer() {
+      document.getElementById('drawer-api-input').value = state.apiKey || '';
+      document.getElementById('drawer-business-input').value = state.businessInfo || '';
+      document.getElementById('drawer-agent-name').value = state.agentName || 'Nost Furmula';
+      state.selectedDrawerTone = state.agentTone || 'Cercano';
+
+      const labels = document.querySelectorAll('#drawer-tone-options .tone-option');
+      labels.forEach(lbl => {
+        const isMatch = lbl.textContent.toLowerCase().includes(state.selectedDrawerTone.toLowerCase());
+        lbl.classList.toggle('selected', isMatch);
+      });
+
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.getElementById('settings-drawer').classList.add('open');
+    }
+
+    function closeSettingsDrawer() {
+      document.getElementById('settings-drawer').classList.remove('open');
+      setTimeout(() => {
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+      }, 240);
+    }
+
+    function selectToneOption(el, tone) {
+      state.selectedDrawerTone = tone;
+      document.querySelectorAll('#drawer-tone-options .tone-option').forEach(item => item.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function saveSettingsDrawer(e) {
+      e.preventDefault();
+      const key = document.getElementById('drawer-api-input').value.trim();
+      const business = document.getElementById('drawer-business-input').value.trim();
+      const name = document.getElementById('drawer-agent-name').value.trim() || 'Nost Furmula';
+
+      state.apiKey = key;
+      state.businessInfo = business;
+      state.agentName = name;
+      state.agentTone = state.selectedDrawerTone;
+
+      if (key) {
+        safeSetStorage(STORAGE_KEYS.API_KEY, key);
+      } else {
+        safeRemoveStorage(STORAGE_KEYS.API_KEY);
+      }
+      safeSetStorage(STORAGE_KEYS.BUSINESS_INFO, business);
+      safeSetStorage(STORAGE_KEYS.AGENT_NAME, name);
+      safeSetStorage(STORAGE_KEYS.AGENT_TONE, state.agentTone);
+
+      applyIdentity();
+      updateApiBadge();
+      closeSettingsDrawer();
+      addAudit('sistema', 'aprobado', `Ajustes guardados (${state.agentName})`, `Tono: ${state.agentTone}.`);
+      showToast('Ajustes guardados', 'API Key, negocio y personalidad actualizados.');
+    }
+
+    function clearSavedApiKey() {
+      state.apiKey = '';
+      safeRemoveStorage(STORAGE_KEYS.API_KEY);
+      document.getElementById('drawer-api-input').value = '';
+      updateApiBadge();
+      showToast('API Key eliminada', 'Se borró la clave guardada.');
+    }
+
+    function applyIdentity() {
+      document.getElementById('header-agent-name').textContent = state.agentName;
+      document.getElementById('chat-agent-title').textContent = `Chat con ${state.agentName}`;
+    }
+
+    // =====================================================================
+    // NAVEGACIÓN ENTRE VISTAS
+    // =====================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('view-' + tab);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.desktop-nav button').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === tab);
+      });
+      document.querySelectorAll('.bottom-nav button').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-mnav') === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =====================================================================
+    // RENDERIZADO: COLA DE APROBACIÓN
+    // =====================================================================
+    function renderApprovals() {
+      const list = document.getElementById('approval-list');
+      const chip = document.getElementById('approval-count-chip');
+      const n = state.approvals.length;
+      chip.textContent = n === 1 ? '1 propuesta lista' : `${n} propuestas listas`;
+
+      if (n === 0) {
+        list.innerHTML = `
+          <div class="approval-item" style="text-align:center;padding:22px;">
+            <p style="font-size:14px;font-weight:700;color:#fff;">¡Todo al día!</p>
+            <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">No hay acciones pendientes de tu aprobación.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const tagClass = {
+        amber: 'tag-amber',
+        emerald: 'tag-emerald',
+        violet: 'tag-violet',
+        cyan: 'tag-cyan'
+      };
+
+      list.innerHTML = state.approvals.map(item => `
+        <article class="approval-item">
+          <div class="approval-meta">
+            <span class="tag-pill ${tagClass[item.badgeColor] || 'tag-cyan'}">${escapeHtml(item.tag)}</span>
+            <span style="font-size:11px;color:var(--text-muted);">${escapeHtml(item.time)}</span>
+          </div>
+          <h3 class="approval-title">${escapeHtml(item.title)}</h3>
+          <p class="approval-desc">${escapeHtml(item.description)}</p>
+          ${item.draftText ? `<div class="draft-box">"${escapeHtml(item.draftText)}"</div>` : ''}
+          <div class="approval-actions">
+            <button type="button" class="btn-approve" onclick="decideApproval('${item.id}', 'approve')">✓ ${escapeHtml(item.approveLabel)}</button>
+            <button type="button" class="btn-secondary" onclick="decideApproval('${item.id}', '${item.actionType === 'editable' ? 'edit' : 'reject'}')">${item.actionType === 'editable' ? '✎ ' : '✕ '}${escapeHtml(item.rejectLabel)}</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function decideApproval(id, action) {
+      const idx = state.approvals.findIndex(a => a.id === id);
+      if (idx === -1) return;
+      const item = state.approvals[idx];
+
+      if (action === 'edit') {
+        state.editingApprovalId = id;
+        document.getElementById('draft-textarea').value = item.draftText || item.description;
+        document.getElementById('edit-draft-modal').classList.remove('hidden');
+        return;
+      }
+
+      state.approvals.splice(idx, 1);
+      renderApprovals();
+      updateStats();
+
+      if (action === 'approve') {
+        addAudit(item.category, 'aprobado', `Aprobado: ${item.tag}`, item.title);
+        showToast('Acción aprobada', `${state.agentName} ejecutó "${item.tag}".`);
+      } else {
+        addAudit(item.category, 'bloqueado', `Rechazado: ${item.tag}`, item.title);
+        showToast('Acción descartada', 'Se registró en el historial de actividad.');
+      }
+    }
+
+    function closeDraftModal() {
+      document.getElementById('edit-draft-modal').classList.add('hidden');
+      state.editingApprovalId = null;
+    }
+
+    function confirmDraftModal() {
+      const text = document.getElementById('draft-textarea').value.trim();
+      if (!text || !state.editingApprovalId) return;
+      const idx = state.approvals.findIndex(a => a.id === state.editingApprovalId);
+      if (idx !== -1) {
+        const item = state.approvals[idx];
+        state.approvals.splice(idx, 1);
+        renderApprovals();
+        updateStats();
+        addAudit(item.category, 'aprobado', `Mensaje enviado (${item.tag})`, `"${text}"`);
+        showToast('Enviado', 'Tu mensaje personalizado fue enviado.');
+      }
+      closeDraftModal();
+    }
+
+    // =====================================================================
+    // RENDERIZADO: COMPRAS Y AGENDA
+    // =====================================================================
+    function renderDeals() {
+      const preview = document.getElementById('dashboard-deals-preview');
+      const full = document.getElementById('full-deals-list');
+
+      preview.innerHTML = state.deals.slice(0, 2).map(d => {
+        const pct = Math.min(100, Math.round((d.targetPrice / d.currentPrice) * 100));
+        return `
+          <div class="deal-row">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="font-size:12.5px;font-weight:700;color:#fff;">${escapeHtml(d.name)}</span>
+              <span class="tag-pill tag-emerald">-${d.discount}%</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);margin-top:4px;">
+              <span>Actual: <strong style="color:#fff;">$${d.currentPrice}</strong></span>
+              <span>Meta: $${d.targetPrice}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      full.innerHTML = state.deals.map(d => {
+        const pct = Math.min(100, Math.round((d.targetPrice / d.currentPrice) * 100));
+        return `
+          <div class="deal-row" style="padding:13px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <span style="font-size:11px;color:var(--text-secondary);">${escapeHtml(d.store)}</span>
+                <h4 style="font-size:14px;font-weight:700;color:#fff;">${escapeHtml(d.name)}</h4>
+              </div>
+              <span class="tag-pill tag-violet">-${d.discount}%</span>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:8px;">
+              <span style="font-size:20px;font-weight:800;color:#fff;">$${d.currentPrice}</span>
+              <span style="font-size:12px;color:var(--text-muted);text-decoration:line-through;">$${d.originalPrice}</span>
+              <span style="margin-left:auto;font-size:12px;color:var(--accent-cyan);">Meta: $${d.targetPrice}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddDeal(e) {
+      e.preventDefault();
+      const name = document.getElementById('deal-name').value.trim();
+      const currentPrice = parseFloat(document.getElementById('deal-current').value);
+      const targetPrice = parseFloat(document.getElementById('deal-target').value);
+      const store = document.getElementById('deal-store').value;
+      if (!name || isNaN(currentPrice) || isNaN(targetPrice)) return;
+
+      const originalPrice = Math.round(currentPrice * 1.15);
+      const discount = Math.max(5, Math.round(((originalPrice - currentPrice) / originalPrice) * 100));
+      state.deals.unshift({ id: 'd-' + Date.now(), name, store, originalPrice, currentPrice, targetPrice, discount });
+      e.target.reset();
+      renderDeals();
+      updateStats();
+      addAudit('compras', 'detectado', `Rastreo añadido: ${name}`, `Meta $${targetPrice} en ${store}.`);
+      showToast('Producto vigilado', `${name} añadido al radar de precios.`);
+    }
+
+    function renderAgenda() {
+      const preview = document.getElementById('dashboard-agenda-preview');
+      const full = document.getElementById('full-agenda-list');
+
+      preview.innerHTML = state.agenda.slice(0, 3).map(a => `
+        <div class="agenda-row" onclick="toggleAgenda('${a.id}')">
+          <span class="check-box ${a.completed ? 'checked' : ''}">${a.completed ? '✓' : ''}</span>
+          <div style="min-width:0;flex:1;">
+            <p style="font-size:12.5px;font-weight:600;color:${a.completed ? 'var(--text-muted)' : '#fff'};text-decoration:${a.completed ? 'line-through' : 'none'};">${escapeHtml(a.title)}</p>
+            <p style="font-size:11px;color:var(--text-secondary);">${escapeHtml(a.time)}</p>
+          </div>
+        </div>
+      `).join('');
+
+      full.innerHTML = state.agenda.map(a => `
+        <div class="agenda-row" style="padding:12px;margin-bottom:10px;" onclick="toggleAgenda('${a.id}')">
+          <span class="check-box ${a.completed ? 'checked' : ''}">${a.completed ? '✓' : ''}</span>
+          <div style="min-width:0;flex:1;">
+            <p style="font-size:13.5px;font-weight:700;color:${a.completed ? 'var(--text-muted)' : '#fff'};text-decoration:${a.completed ? 'line-through' : 'none'};">${escapeHtml(a.title)}</p>
+            <p style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(a.time)}</p>
+          </div>
+          <span class="tag-pill tag-cyan">${escapeHtml(a.type)}</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleAgenda(id) {
+      const item = state.agenda.find(a => a.id === id);
+      if (!item) return;
+      item.completed = !item.completed;
+      renderAgenda();
+    }
+
+    function handleAddAgenda(e) {
+      e.preventDefault();
+      const title = document.getElementById('agenda-title').value.trim();
+      const type = document.getElementById('agenda-type').value;
+      const time = document.getElementById('agenda-time').value.trim();
+      if (!title || !time) return;
+
+      state.agenda.unshift({ id: 'a-' + Date.now(), title, type, time, completed: false });
+      e.target.reset();
+      renderAgenda();
+      addAudit('agenda', 'detectado', `Añadido a agenda: ${title}`, time);
+      showToast('Agenda actualizada', `"${title}" agregado.`);
+    }
+
+    // =====================================================================
+    // RENDERIZADO: PERMISOS Y AUDITORÍA
+    // =====================================================================
+    function renderPermissions() {
+      const host = document.getElementById('permissions-list');
+      host.innerHTML = state.permissions.map(p => `
+        <div class="perm-card">
+          <div class="perm-top">
+            <div>
+              <h3 style="font-size:14px;font-weight:700;color:#fff;">${escapeHtml(p.name)}</h3>
+              <p style="font-size:11px;color:var(--accent-cyan);">${escapeHtml(p.provider)}</p>
+            </div>
+            <button type="button" class="toggle-switch ${p.enabled ? 'on' : ''}" onclick="togglePerm('${p.id}')" aria-label="Alternar permiso ${escapeHtml(p.name)}">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+          <p style="font-size:12px;color:var(--text-secondary);">${escapeHtml(p.desc)}</p>
+        </div>
+      `).join('');
+    }
+
+    function togglePerm(id) {
+      const p = state.permissions.find(item => item.id === id);
+      if (!p) return;
+      p.enabled = !p.enabled;
+      renderPermissions();
+      updateStats();
+      addAudit('sistema', p.enabled ? 'aprobado' : 'bloqueado', `${p.enabled ? 'Activado' : 'Pausado'}: ${p.name}`, p.provider);
+      showToast(p.name, p.enabled ? 'Permiso activado.' : 'Permiso pausado.');
+    }
+
+    function setAuditFilter(filter) {
+      state.auditFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-audit') === filter);
+      });
+      renderAudit();
+    }
+
+    function renderAudit() {
+      const host = document.getElementById('audit-list');
+      const items = state.auditFilter === 'todos'
+        ? state.auditLog
+        : state.auditLog.filter(x => x.category === state.auditFilter);
+
+      if (items.length === 0) {
+        host.innerHTML = `<p style="font-size:12.5px;color:var(--text-secondary);padding:14px 0;">Sin registros para este filtro.</p>`;
+        return;
+      }
+
+      const badgeMap = {
+        aprobado: 'tag-emerald',
+        bloqueado: 'tag-amber',
+        detectado: 'tag-cyan'
+      };
+
+      host.innerHTML = items.map(x => `
+        <div class="approval-item" style="margin-bottom:10px;">
+          <div class="approval-meta">
+            <span class="tag-pill ${badgeMap[x.status] || 'tag-cyan'}">${escapeHtml(x.status)}</span>
+            <span style="font-size:11px;color:var(--text-muted);">${escapeHtml(x.time)}</span>
+          </div>
+          <p style="font-size:13px;font-weight:700;color:#fff;">${escapeHtml(x.title)}</p>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${escapeHtml(x.detail)}</p>
+        </div>
+      `).join('');
+    }
+
+    function updateStats() {
+      document.getElementById('stat-pending').textContent = state.approvals.length;
+      const activePerms = state.permissions.filter(p => p.enabled).length;
+      document.getElementById('stat-apps').textContent = `${activePerms} / ${state.permissions.length}`;
+      document.getElementById('stat-audit').textContent = state.auditLog.length;
+      const savings = state.deals.reduce((sum, d) => sum + Math.max(0, d.originalPrice - d.currentPrice), 0);
+      document.getElementById('stat-savings').textContent = `$${savings}`;
+    }
+
+    function triggerProactiveScan() {
+      state.approvals.unshift({
+        id: 'apr-' + Date.now(),
+        category: 'agenda',
+        tag: 'Escaneo proactivo',
+        badgeColor: 'cyan',
+        title: 'Recordatorio de revisión de precios y clientes',
+        description: '¿Deseas que prepare un resumen de seguimiento para hoy?',
+        approveLabel: 'Aprobar resumen',
+        rejectLabel: 'Omitir',
+        actionType: 'standard',
+        time: 'Ahora'
+      });
+      renderApprovals();
+      updateStats();
+      addAudit('agenda', 'detectado', 'Escaneo proactivo completado', 'Nueva tarjeta añadida.');
+      showToast('Exploración lista', 'Se añadió una propuesta a la Cola de Aprobación.');
+    }
+
+    // =====================================================================
+    // CHAT CON GEMINI (MODELO: gemini-3.5-flash-lite)
+    // =====================================================================
+    function renderChat() {
+      const host = document.getElementById('chat-messages');
+      host.innerHTML = state.chatHistory.map(m => {
+        if (m.role === 'user') {
+          return `
+            <div class="msg-row-user">
+              <div class="msg-bubble-user">
+                ${escapeHtml(m.text)}
+                <span class="msg-time" style="text-align:right;">${escapeHtml(m.time)}</span>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="msg-row-agent">
+            <div class="icon-box icon-box-cyan" style="width:28px;height:28px;min-width:28px;border-radius:9px;">✦</div>
+            <div class="msg-bubble-agent">
+              ${escapeHtml(m.text)}
+              ${m.createdApproval ? `<span style="display:block;font-size:11px;color:var(--accent-cyan);margin-top:6px;font-weight:700;">+ Añadido a Cola de Aprobación</span>` : ''}
+              <span class="msg-time">${escapeHtml(state.agentName)} • ${escapeHtml(m.time)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      host.scrollTop = host.scrollHeight;
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    function clearChatHistory() {
+      state.chatHistory = [{
+        role: 'agent',
+        text: `Chat reiniciado. Soy ${state.agentName} (tono ${state.agentTone.toLowerCase()}). ¿Qué necesitas consultar sobre tu negocio o cualquier otro tema?`,
+        time: 'Ahora'
+      }];
+      renderChat();
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+
+      if (!state.apiKey || state.apiKey.trim().length < 10) {
+        showToast('API Key requerida', 'Configura tu clave de Gemini para chatear.');
+        openOnboardingModal();
+        return;
+      }
+
+      input.value = '';
+      state.chatHistory.push({ role: 'user', text: prompt, time: nowLabel() });
+      state.chatHistory.push({ role: 'agent', text: 'Pensando con Gemini 3.5 Flash Lite...', time: 'En progreso' });
+      renderChat();
+
+      try {
+        const result = await callGemini35FlashLite(prompt);
+        state.chatHistory.pop();
+
+        let createdApproval = false;
+        if (result && result.createApproval && result.approvalTitle && result.approvalDescription) {
+          state.approvals.unshift({
+            id: 'apr-' + Date.now(),
+            category: result.category || 'agenda',
+            tag: result.tag || 'Sugerencia IA',
+            badgeColor: 'violet',
+            title: result.approvalTitle,
+            description: result.approvalDescription,
+            draftText: result.draftText || '',
+            approveLabel: result.approveLabel || 'Aprobar',
+            rejectLabel: result.draftText ? 'Editar texto' : 'Rechazar',
+            actionType: result.draftText ? 'editable' : 'standard',
+            time: 'Chat IA'
+          });
+          renderApprovals();
+          updateStats();
+          addAudit(result.category || 'agenda', 'detectado', `Propuesta IA: ${result.approvalTitle}`, result.approvalDescription);
+          createdApproval = true;
+        }
+
+        state.chatHistory.push({
+          role: 'agent',
+          text: result.reply || 'Respuesta recibida.',
+          time: nowLabel(),
+          createdApproval
+        });
+        renderChat();
+      } catch (err) {
+        state.chatHistory.pop();
+        state.chatHistory.push({
+          role: 'agent',
+          text: `No se pudo obtener respuesta de Gemini: ${err.message || err}. Revisa tu API Key en Ajustes (☰).`,
+          time: nowLabel()
+        });
+        renderChat();
+        showToast('Error de IA', err.message || 'Verifica tu API Key.');
+      }
+    }
+
+    async function callGemini35FlashLite(userPrompt) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+
+      const systemInstruction = `Eres "${state.agentName}", un agente proactivo y asistente versátil impulsado por gemini-3.5-flash-lite.
+Tono configurado: "${state.agentTone}".
+Información del negocio del usuario: ${state.businessInfo ? state.businessInfo : 'No especificada aún (puedes dar recomendaciones generales de negocio o sugerir completarla en Ajustes ☰).'}.
+Responde en español con claridad a cualquier pregunta sobre el negocio o temas generales.
+Solo pon "createApproval": true si el usuario pide explícitamente crear un borrador, recordatorio o acción que requiera aprobación.`;
+
+      const contents = state.chatHistory
+        .filter(m => m.time !== 'En progreso')
+        .slice(-6)
+        .map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents,
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                reply: { type: 'STRING' },
+                createApproval: { type: 'BOOLEAN' },
+                category: { type: 'STRING' },
+                tag: { type: 'STRING' },
+                approvalTitle: { type: 'STRING' },
+                approvalDescription: { type: 'STRING' },
+                draftText: { type: 'STRING' },
+                approveLabel: { type: 'STRING' }
+              },
+              required: ['reply', 'createApproval']
+            }
+          }
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `Error HTTP ${res.status}`);
+      }
+
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!raw) throw new Error('Respuesta vacía del modelo.');
+      return JSON.parse(raw);
+    }
+
+    // =====================================================================
+    // ARRANQUE INICIAL
+    // =====================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      applyIdentity();
+      updateApiBadge();
+      renderApprovals();
+      renderDeals();
+      renderAgenda();
+      renderPermissions();
+      renderAudit();
+      renderChat();
+      updateStats();
+
+      if (!state.apiKey) {
+        openOnboardingModal();
+      }
+    });
+  </script>
+</body>
+</html>
